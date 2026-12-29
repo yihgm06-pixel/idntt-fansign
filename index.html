@@ -43,6 +43,31 @@ dialog{background:#fff;color:var(--ink);border:0;border-radius:20px;width:min(52
 label{display:block;margin:10px 0;font-size:13px}
 label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px}
 @media(max-width:600px){.members{grid-template-columns:repeat(4,1fr)}}
+.card{border:1px solid var(--line);box-shadow:none}
+.card h3{margin:0;font-size:18px}
+.top{gap:8px;flex-wrap:wrap}
+.acts{margin:0;display:flex;gap:6px}
+.acts button,.acts select{border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;padding:5px 11px}
+.acts select{background:#ecebff;border-color:#ecebff;color:var(--point);border-radius:99px}
+.acts .del{color:#e5484d;border-color:#ffc9cc}
+.info{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;font-size:14px;font-weight:700}
+.info small{display:block;font-weight:500;color:var(--mute)}
+.members{grid-template-columns:repeat(5,1fr);gap:7px}
+#stats>div{background:#f8f8fc;border:1px solid var(--line);color:var(--ink)}
+#stats b{display:block;font-size:19px;font-weight:900;color:var(--point)}
+.roster{border-top:1px solid var(--line);padding-top:16px}
+.roster div{background:#ededf4;border:1px solid #ededf4;color:var(--mute);font-weight:700;border-radius:9px}
+.roster .yes{background:#e6f9ee;border-color:#a8e6c3;color:#0f9f5c}
+.legend{display:flex;gap:6px;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.legend i{width:11px;height:11px;border-radius:3px;background:#ededf4}.legend .yes{background:#14b86a}
+#stats .t1{background:#ffe9e9;border-color:#ffb3b3}#stats .t1 b{color:#e03131}
+#stats .t2{background:#fff0e0;border-color:#ffc78a}#stats .t2 b{color:#e8590c}
+#stats .t3{background:#fff9d6;border-color:#f5dc5c}#stats .t3 b{color:#a87900}
+#stats .t4{background:#e6f9e9;border-color:#9fe0aa}#stats .t4 b{color:#2b8a3e}
+#stats .t5{background:#e3f1ff;border-color:#99ccff}#stats .t5 b{color:#1971c2}
+#stats .t6{background:#e8eaff;border-color:#aab4ff}#stats .t6 b{color:#2f2f9e}
+#stats .t7{background:#f3e8ff;border-color:#d0a8ff}#stats .t7 b{color:#7b2cbf}
+@media(max-width:600px){.members{grid-template-columns:repeat(4,1fr)}.info{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -54,9 +79,10 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px}
 <h2><button id="prev" aria-label="이전 달">‹</button><span id="month"></span><button id="next" aria-label="다음 달">›</button></h2>
 <div class="grid" id="cal"></div>
 <div class="mute"><span class="ev a" style="display:inline">응모기간</span> <span class="ev w" style="display:inline">당첨자발표</span> <span class="ev f" style="display:inline">팬사인회</span></div>
+<h2>멤버별 참여 횟수</h2><div class="members" id="stats"></div>
+<div class="legend"><i class="yes"></i>참여 <i></i>불참여</div>
 <h2>응모중</h2><div id="open"></div>
 <h2>응모 마감 / 완료</h2><div id="closed"></div>
-<h2>멤버별 참여 횟수</h2><div class="members" id="stats"></div>
 </main>
 
 <dialog id="dlg"><form id="form" method="dialog">
@@ -128,19 +154,13 @@ function render(){
   const done=shown.filter(isDone).sort((a,b)=>b.end.localeCompare(a.end));
   const md=d=>d?`${+d.slice(5,7)}.${+d.slice(8)}`:"미정";
   const card=x=>{
-    const left=Math.round((new Date(x.end)-new Date(today))/864e5);
-    const state=x.status==="참여완료"?"참여완료":isDone(x)?"마감":left?`마감 D-${left}`:"오늘 마감";
+    const info=(k,v)=>`<div><small>${k}</small>${v}</div>`;
     return `<div class="card ${isDone(x)?"done":""}">
-    <div class="top"><span class="pill">${esc(x.type)}</span><span class="dday">${state}</span></div>
-    <h3>${esc(x.shop||x.title)}</h3>
-    <div class="chips">${x.members.map(n=>`<span>${esc(short(n))}</span>`).join("")}</div>
-    <div class="dates">
-      <div class="a"><small>응모기간</small>${md(x.start)} ~ ${md(x.end)}</div>
-      <div class="w"><small>당첨발표</small>${md(x.win)}</div>
-      <div class="f"><small>팬사인회</small>${md(x.fan)}${x.time?`<small>${esc(x.time)}</small>`:""}</div>
-    </div>
-    ${x.memo?`<p class="mute">${esc(x.memo)}</p>`:""}
-    <div class="acts"><button data-edit="${x.id}">수정</button><button data-del="${x.id}">삭제</button></div></div>`};
+    <div class="top"><h3>${esc(x.shop||x.title)}</h3><div class="acts">
+      <select data-status="${x.id}" aria-label="상태">${["응모중","마감","참여완료"].map(v=>`<option ${v===(isDone(x)&&x.status==="응모중"?"마감":x.status)?"selected":""}>${v}</option>`).join("")}</select>
+      <button data-edit="${x.id}">수정</button><button class="del" data-del="${x.id}">삭제</button></div></div>
+    <div class="info">${info("유형",esc(x.type))}${info("음반사",esc(x.shop||x.title))}${info("응모기간",`${md(x.start)} ~ ${md(x.end)}`)}${info("당첨자발표",md(x.win))}${info("팬사인회 날짜",`${md(x.fan)} ${esc(x.time)}`)}${x.memo?info("비고",esc(x.memo)):""}</div>
+    <div class="members roster">${MEMBERS.map(n=>`<div class="${x.members.includes(n)?"yes":""}">${short(n)}</div>`).join("")}</div></div>`};
   $("open").innerHTML=open.map(card).join("")||'<p class="mute">응모중인 팬싸가 없어요. 새 응모를 추가해 보세요.</p>';
   $("closed").innerHTML=done.map(card).join("")||'<p class="mute">아직 없어요.</p>';
   $("count").textContent=`응모중 ${open.length} / 마감·완료 ${done.length}`;
@@ -157,7 +177,7 @@ function render(){
   $("cal").innerHTML=html;
   $("stats").innerHTML=MEMBERS.map(n=>{
     const c=shown.filter(x=>x.members.includes(n)).length;
-    return `<div>${short(n)}<br><b>참여 ${c}</b></div>`;
+    return `<div class="t${Math.min(Math.floor(c/10),7)}">${short(n)}<b>${c}회</b></div>`;
   }).join("");
 }
 
@@ -181,6 +201,12 @@ $("add").onclick=()=>openForm();
 $("all").onclick=()=>{const b=[...$("pick").children],on=b.some(x=>!x.classList.contains("on"));b.forEach(x=>x.classList.toggle("on",on))};
 $("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
+document.onchange=e=>{
+  const x=list.find(v=>v.id===e.target.dataset.status);
+  if(!x)return;
+  const {id,...d}=x;
+  save(id,{...d,status:e.target.value});
+};
 document.onclick=e=>{
   const {m,f,edit,del}=e.target.dataset;
   if(m)e.target.classList.toggle("on");
