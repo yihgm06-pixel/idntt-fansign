@@ -68,6 +68,9 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px}
 #stats .t6{background:#e8eaff;border-color:#aab4ff}#stats .t6 b{color:#2f2f9e}
 #stats .t7{background:#f3e8ff;border-color:#d0a8ff}#stats .t7 b{color:#7b2cbf}
 @media(max-width:600px){.members{grid-template-columns:repeat(4,1fr)}.info{grid-template-columns:repeat(2,1fr)}}
+#stats{gap:5px}
+#stats>div{display:flex;justify-content:center;align-items:baseline;gap:5px;padding:5px 2px;font-size:12px;border-radius:8px}
+#stats b{display:inline;font-size:13px}
 </style>
 </head>
 <body>
@@ -76,13 +79,13 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px}
 <div class="mute" id="mode"></div>
 <h2><span id="count"></span><button id="add">새 응모 추가</button></h2>
 <div id="filters"></div>
+<h2>응모중</h2><div id="open"></div>
+<div class="legend"><i class="yes"></i>참여 <i></i>불참여</div>
 <h2><button id="prev" aria-label="이전 달">‹</button><span id="month"></span><button id="next" aria-label="다음 달">›</button></h2>
 <div class="grid" id="cal"></div>
 <div class="mute"><span class="ev a" style="display:inline">응모기간</span> <span class="ev w" style="display:inline">당첨자발표</span> <span class="ev f" style="display:inline">팬사인회</span></div>
-<h2>멤버별 참여 횟수</h2><div class="members" id="stats"></div>
-<div class="legend"><i class="yes"></i>참여 <i></i>불참여</div>
-<h2>응모중</h2><div id="open"></div>
 <h2>응모 마감 / 완료</h2><div id="closed"></div>
+<h2>멤버별 참여 횟수</h2><div class="members" id="stats"></div>
 </main>
 
 <dialog id="dlg"><form id="form" method="dialog">
