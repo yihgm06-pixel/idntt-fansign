@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>idntt 팬사인회 응모 정리</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f5f5f7;--line:#e3e3e8;--mute:#75757d;--a:#cfe2ff;--w:#ffe7ad;--f:#ffcbd8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#222;font:15px/1.6 "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif}
+header{border-bottom:1px solid #222;padding:28px 16px;text-align:center}
+header b{font-size:40px;letter-spacing:-2px}
+header span{display:inline-block;border-left:1px solid #222;margin-left:12px;padding-left:12px}
+main{max-width:860px;margin:auto;padding:16px}
+h2{font-size:18px;margin:28px 0 10px;display:flex;justify-content:space-between;align-items:center}
+button,input,select,textarea{font:inherit;color:#222;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}button.on{background:#222;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.day{background:var(--panel);min-height:64px;padding:3px;font-size:11px;overflow:hidden}
+.day.today{outline:1px solid #222}
+.ev{display:block;white-space:nowrap;overflow:hidden;color:#000;padding:0 3px;margin-top:2px;border-radius:2px}
+.a{background:var(--a)}.w{background:var(--w)}.f{background:var(--f)}
+.card{border-bottom:1px solid var(--line);padding:12px 0}.card.done{opacity:.5}
+.mute{color:var(--mute);font-size:13px}
+.members{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.members>*{text-align:center;padding:6px 2px;font-size:13px}
+.members div{background:var(--panel);border-radius:6px}
+dialog{background:#fff;color:#222;border:1px solid var(--line);border-radius:8px;width:min(520px,94vw)}
+label{display:block;margin:8px 0;font-size:13px}
+label>input,label>select,label>textarea{display:block;width:100%}
+@media(max-width:600px){.members{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><b>idntt</b><span>아이덴티티<br>팬사인회 응모 정리</span></header>
+<main>
+<div class="mute" id="mode"></div>
+<h2><span id="count"></span><button id="add">새 응모 추가</button></h2>
+<div id="filters"></div>
+<h2><button id="prev" aria-label="이전 달">‹</button><span id="month"></span><button id="next" aria-label="다음 달">›</button></h2>
+<div class="grid" id="cal"></div>
+<div class="mute"><span class="ev a" style="display:inline">응모기간</span> <span class="ev w" style="display:inline">당첨자발표</span> <span class="ev f" style="display:inline">팬사인회</span></div>
+<h2>응모중</h2><div id="open"></div>
+<h2>응모 마감 / 완료</h2><div id="closed"></div>
+<h2>멤버별 참여 횟수</h2><div class="members" id="stats"></div>
+</main>
+
+<dialog id="dlg"><form id="form" method="dialog">
+<label>유형<select name="type"><option>대면+영통</option><option>단체영통+개인영통</option></select></label>
+<label>음반사 *<input name="shop" required></label>
+<label>응모 시작일 * (마감일은 이틀째로 자동 입력)<input type="date" name="start" required></label>
+<label>응모 마감일<input type="date" name="end" required></label>
+<label>당첨자발표일<input type="date" name="win"></label>
+<label>팬사인회 날짜<input type="date" name="fan"></label>
+<label>시간<input type="time" name="time"></label>
+<label>상태<select name="status"><option>응모중</option><option>마감</option><option>참여완료</option></select></label>
+<label>비고<textarea name="memo"></textarea></label>
+<p>참여 멤버 <button type="button" id="all">전체 선택/해제</button></p>
+<div class="members" id="pick"></div>
+<p><button class="on">저장</button> <button type="button" onclick="dlg.close()">취소</button></p>
+</form></dialog>
+
+<script type="module">
+// ▼ Firebase 콘솔의 웹 앱 설정값을 여기에 붙여넣으세요
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+
+const MEMBERS="김도훈 김희주 윤선재 최태인 이재영 id6 남지운 이환희 이청명 토와 이규혁 박누리 김성준 한예준 최경빈 황은수 곽기웅 이주헌 양경호 조은찬 김은성 구도형 박경률 김지후".split(" ");
+const $=id=>document.getElementById(id);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const form=$("form"), el=form.elements;
+let list=[], editing=null, filter="전체", cur=new Date(), save, remove;
+cur.setDate(1);
+
+if(firebaseConfig.projectId){
+  const base="https://www.gstatic.com/firebasejs/10.12.2/";
+  const {initializeApp}=await import(base+"firebase-app.js");
+  const fs=await import(base+"firebase-firestore.js");
+  const db=fs.getFirestore(initializeApp(firebaseConfig));
+  // 주소 뒤 #코드가 같은 사람끼리 목록을 공유
+  let room=location.hash.slice(1);
+  try{room=room||localStorage.getItem("room")}catch{}
+  room=room||crypto.randomUUID();
+  try{localStorage.setItem("room",room)}catch{}
+  history.replaceState(null,"","#"+room);
+  addEventListener("hashchange",()=>location.reload());
+  const col=fs.collection(db,"idntt",room,"events");
+  const fail=e=>alert("Firebase 오류: "+e.message);
+  save=(id,d)=>fs.setDoc(id?fs.doc(col,id):fs.doc(col),d).catch(fail);
+  remove=id=>fs.deleteDoc(fs.doc(col,id)).catch(fail);
+  fs.onSnapshot(col,s=>{list=s.docs.map(d=>({...d.data(),id:d.id}));render()},fail);
+  $("mode").textContent="실시간 공유 중. 지금 주소(# 뒤 코드 포함)를 저장하고 같이 쓸 사람에게만 보내세요.";
+}else{
+  try{list=JSON.parse(localStorage.getItem("idntt"))||[]}catch{}
+  const keep=()=>{try{localStorage.setItem("idntt",JSON.stringify(list))}catch{}render()};
+  save=(id,d)=>{list=list.filter(x=>x.id!==id);list.push({...d,id:id||crypto.randomUUID()});keep()};
+  remove=id=>{list=list.filter(x=>x.id!==id);keep()};
+  $("mode").textContent="Firebase 설정 전: 이 브라우저에만 저장됩니다.";
+}
+
+function render(){
+  const today=ymd(new Date());
+  const shown=list.filter(x=>filter==="전체"||x.type===filter);
+  const isDone=x=>x.status!=="응모중"||x.end<today;
+  const open=shown.filter(x=>!isDone(x)).sort((a,b)=>a.end.localeCompare(b.end));
+  const done=shown.filter(isDone).sort((a,b)=>b.end.localeCompare(a.end));
+  const card=x=>`<div class="card ${isDone(x)?"done":""}">
+    <b>${esc(x.shop||x.title)}</b> <span class="mute">${esc(x.type)}</span>
+    <div>응모 ${x.start} ~ ${x.end} (${x.status==="참여완료"?"참여완료":isDone(x)?"마감":x.end===today?"오늘 마감":"응모중"})</div>
+    <div>발표 ${x.win||"미정"}, 팬사인회 ${x.fan||"미정"} ${x.time||""}</div>
+    <div class="mute">${x.members.map(esc).join(", ")||"선택한 멤버 없음"}</div>
+    ${x.memo?`<div class="mute">${esc(x.memo)}</div>`:""}
+    <button data-edit="${x.id}">수정</button> <button data-del="${x.id}">삭제</button></div>`;
+  $("open").innerHTML=open.map(card).join("")||'<p class="mute">응모중인 팬싸가 없어요. 새 응모를 추가해 보세요.</p>';
+  $("closed").innerHTML=done.map(card).join("")||'<p class="mute">아직 없어요.</p>';
+  $("count").textContent=`응모중 ${open.length} / 마감·완료 ${done.length}`;
+  $("filters").innerHTML=["전체","대면+영통","단체영통+개인영통"].map(t=>`<button data-f="${t}" class="${t===filter?"on":""}">${t}</button> `).join("");
+
+  const y=cur.getFullYear(),m=cur.getMonth();
+  $("month").textContent=`${y}년 ${m+1}월`;
+  let html=[..."일월화수목금토"].map(d=>`<div class="mute">${d}</div>`).join("")+"<div></div>".repeat(cur.getDay());
+  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+    const d=ymd(new Date(y,m,i));
+    const ev=(c,x)=>`<span class="ev ${c}" title="${esc(x.shop||x.title)}">${esc(x.shop||x.title)}</span>`;
+    html+=`<div class="day ${d===today?"today":""}">${i}${shown.map(x=>(x.start<=d&&d<=x.end?ev("a",x):"")+(x.win===d?ev("w",x):"")+(x.fan===d?ev("f",x):"")).join("")}</div>`;
+  }
+  $("cal").innerHTML=html;
+  $("stats").innerHTML=MEMBERS.map(n=>{
+    const c=shown.filter(x=>x.members.includes(n)).length;
+    return `<div>${n}<br><b>참여 ${c}</b></div>`;
+  }).join("");
+}
+
+function openForm(x){
+  form.reset();editing=x?.id||null;
+  if(x)for(const k of ["type","shop","start","end","win","fan","time","status","memo"])el[k].value=x[k]||(k==="shop"?x.title:"")||"";
+  $("pick").innerHTML=MEMBERS.map(n=>`<button type="button" data-m="${n}" class="${x?.members.includes(n)?"on":""}">${n}</button>`).join("");
+  $("dlg").showModal();
+}
+el.start.onchange=()=>{
+  if(!el.start.value)return;
+  const d=new Date(el.start.value+"T00:00");d.setDate(d.getDate()+1);
+  el.end.value=ymd(d);
+};
+form.onsubmit=()=>{
+  const d=Object.fromEntries(new FormData(form));
+  d.members=[...$("pick").querySelectorAll(".on")].map(b=>b.dataset.m);
+  save(editing,d);
+};
+$("add").onclick=()=>openForm();
+$("all").onclick=()=>{const b=[...$("pick").children],on=b.some(x=>!x.classList.contains("on"));b.forEach(x=>x.classList.toggle("on",on))};
+$("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
+$("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
+document.onclick=e=>{
+  const {m,f,edit,del}=e.target.dataset;
+  if(m)e.target.classList.toggle("on");
+  if(f){filter=f;render()}
+  if(edit)openForm(list.find(x=>x.id===edit));
+  if(del&&confirm("이 응모를 삭제할까요?"))remove(del);
+};
+render();
+setInterval(render,60000); // 날짜가 바뀌면 마감 자동 반영
+</script>
+</body>
+</html>
