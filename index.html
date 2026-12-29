@@ -32,8 +32,8 @@ button{cursor:pointer}button.on{background:var(--ink);border-color:var(--ink);co
 .dates{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
 .dates div{border-radius:12px;padding:9px 6px;text-align:center;font-size:14px;font-weight:700}
 .dates small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
-.chips span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chips span{font-size:16px;font-weight:700;color:#fff;background:var(--point);border-radius:99px;padding:5px 14px}
 .acts{text-align:right;margin-top:8px}.acts button{border:0;font-size:13px;color:var(--mute);padding:4px 8px}
 .mute{color:var(--mute);font-size:13px}
 .members{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
@@ -86,6 +86,7 @@ const firebaseConfig = {
 };
 
 const MEMBERS="김도훈 김희주 윤선재 최태인 이재영 id6 남지운 이환희 이청명 토와 이규혁 박누리 김성준 한예준 최경빈 황은수 곽기웅 이주헌 양경호 조은찬 김은성 구도형 박경률 김지후".split(" ");
+const short=n=>/^[가-힣]{3}$/.test(n)?n.slice(1):n;
 const $=id=>document.getElementById(id);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -132,12 +133,12 @@ function render(){
     return `<div class="card ${isDone(x)?"done":""}">
     <div class="top"><span class="pill">${esc(x.type)}</span><span class="dday">${state}</span></div>
     <h3>${esc(x.shop||x.title)}</h3>
+    <div class="chips">${x.members.map(n=>`<span>${esc(short(n))}</span>`).join("")}</div>
     <div class="dates">
       <div class="a"><small>응모기간</small>${md(x.start)} ~ ${md(x.end)}</div>
       <div class="w"><small>당첨발표</small>${md(x.win)}</div>
       <div class="f"><small>팬사인회</small>${md(x.fan)}${x.time?`<small>${esc(x.time)}</small>`:""}</div>
     </div>
-    <div class="chips">${x.members.map(n=>`<span>${esc(n)}</span>`).join("")}</div>
     ${x.memo?`<p class="mute">${esc(x.memo)}</p>`:""}
     <div class="acts"><button data-edit="${x.id}">수정</button><button data-del="${x.id}">삭제</button></div></div>`};
   $("open").innerHTML=open.map(card).join("")||'<p class="mute">응모중인 팬싸가 없어요. 새 응모를 추가해 보세요.</p>';
@@ -156,14 +157,14 @@ function render(){
   $("cal").innerHTML=html;
   $("stats").innerHTML=MEMBERS.map(n=>{
     const c=shown.filter(x=>x.members.includes(n)).length;
-    return `<div>${n}<br><b>참여 ${c}</b></div>`;
+    return `<div>${short(n)}<br><b>참여 ${c}</b></div>`;
   }).join("");
 }
 
 function openForm(x){
   form.reset();editing=x?.id||null;
   if(x)for(const k of ["type","shop","start","end","win","fan","time","status","memo"])el[k].value=x[k]||(k==="shop"?x.title:"")||"";
-  $("pick").innerHTML=MEMBERS.map(n=>`<button type="button" data-m="${n}" class="${x?.members.includes(n)?"on":""}">${n}</button>`).join("");
+  $("pick").innerHTML=MEMBERS.map(n=>`<button type="button" data-m="${n}" class="${x?.members.includes(n)?"on":""}">${short(n)}</button>`).join("");
   $("dlg").showModal();
 }
 el.start.onchange=()=>{
