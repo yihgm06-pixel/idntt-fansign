@@ -6,30 +6,43 @@
 <title>idntt 팬사인회 응모 정리</title>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--panel:#f5f5f7;--line:#e3e3e8;--mute:#75757d;--a:#cfe2ff;--w:#ffe7ad;--f:#ffcbd8}
+:root{color-scheme:light;--ink:#17171c;--mute:#8a8a96;--line:#ececf1;--soft:#f6f6f9;--a:#e4edff;--w:#fff0c2;--f:#ffdbe5;--point:#5b5bf0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#222;font:15px/1.6 "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif}
-header{border-bottom:1px solid #222;padding:28px 16px;text-align:center}
-header b{font-size:40px;letter-spacing:-2px}
-header span{display:inline-block;border-left:1px solid #222;margin-left:12px;padding-left:12px}
-main{max-width:860px;margin:auto;padding:16px}
-h2{font-size:18px;margin:28px 0 10px;display:flex;justify-content:space-between;align-items:center}
-button,input,select,textarea{font:inherit;color:#222;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
-button{cursor:pointer}button.on{background:#222;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.day{background:var(--panel);min-height:64px;padding:3px;font-size:11px;overflow:hidden}
-.day.today{outline:1px solid #222}
-.ev{display:block;white-space:nowrap;overflow:hidden;color:#000;padding:0 3px;margin-top:2px;border-radius:2px}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.55 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:-.01em}
+header{background:#fff;padding:30px 16px 22px;text-align:center;border-bottom:1px solid var(--line)}
+header b{display:block;font-size:34px;font-weight:900;letter-spacing:-.06em;line-height:1.1}
+header span{font-size:13px;color:var(--mute)}
+main{max-width:720px;margin:auto;padding:16px}
+h2{font-size:17px;margin:32px 0 12px;display:flex;justify-content:space-between;align-items:center}
+button,input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer}button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#add{background:var(--point);border-color:var(--point);color:#fff;font-size:14px;font-weight:600}
+#filters button{border-radius:99px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;border-radius:16px;padding:8px;text-align:center}
+.day{min-height:64px;padding:3px 0;font-size:12px;border-top:1px solid var(--line)}
+.day.today{background:var(--soft);font-weight:800;color:var(--point)}
+.ev{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:var(--ink);padding:0 3px;margin:2px 1px 0;border-radius:4px}
 .a{background:var(--a)}.w{background:var(--w)}.f{background:var(--f)}
-.card{border-bottom:1px solid var(--line);padding:12px 0}.card.done{opacity:.5}
+.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 2px 14px #1717200a}
+.card.done{opacity:.55}
+.top{display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:12px;background:var(--soft);border-radius:99px;padding:3px 10px;color:var(--mute)}
+.dday{font-size:13px;font-weight:800;color:var(--point)}
+.card h3{margin:8px 0 12px;font-size:21px;letter-spacing:-.03em}
+.dates{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
+.dates div{border-radius:12px;padding:9px 6px;text-align:center;font-size:14px;font-weight:700}
+.dates small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.chips span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.acts{text-align:right;margin-top:8px}.acts button{border:0;font-size:13px;color:var(--mute);padding:4px 8px}
 .mute{color:var(--mute);font-size:13px}
-.members{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.members>*{text-align:center;padding:6px 2px;font-size:13px}
-.members div{background:var(--panel);border-radius:6px}
-dialog{background:#fff;color:#222;border:1px solid var(--line);border-radius:8px;width:min(520px,94vw)}
-label{display:block;margin:8px 0;font-size:13px}
-label>input,label>select,label>textarea{display:block;width:100%}
-@media(max-width:600px){.members{grid-template-columns:repeat(3,1fr)}}
+.members{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.members>*{text-align:center;padding:8px 2px;font-size:13px}
+.members div{background:#fff;border-radius:12px}
+dialog{background:#fff;color:var(--ink);border:0;border-radius:20px;width:min(520px,94vw);padding:22px;box-shadow:0 20px 60px #0003}
+label{display:block;margin:10px 0;font-size:13px}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px}
+@media(max-width:600px){.members{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -112,13 +125,21 @@ function render(){
   const isDone=x=>x.status!=="응모중"||x.end<today;
   const open=shown.filter(x=>!isDone(x)).sort((a,b)=>a.end.localeCompare(b.end));
   const done=shown.filter(isDone).sort((a,b)=>b.end.localeCompare(a.end));
-  const card=x=>`<div class="card ${isDone(x)?"done":""}">
-    <b>${esc(x.shop||x.title)}</b> <span class="mute">${esc(x.type)}</span>
-    <div>응모 ${x.start} ~ ${x.end} (${x.status==="참여완료"?"참여완료":isDone(x)?"마감":x.end===today?"오늘 마감":"응모중"})</div>
-    <div>발표 ${x.win||"미정"}, 팬사인회 ${x.fan||"미정"} ${x.time||""}</div>
-    <div class="mute">${x.members.map(esc).join(", ")||"선택한 멤버 없음"}</div>
-    ${x.memo?`<div class="mute">${esc(x.memo)}</div>`:""}
-    <button data-edit="${x.id}">수정</button> <button data-del="${x.id}">삭제</button></div>`;
+  const md=d=>d?`${+d.slice(5,7)}.${+d.slice(8)}`:"미정";
+  const card=x=>{
+    const left=Math.round((new Date(x.end)-new Date(today))/864e5);
+    const state=x.status==="참여완료"?"참여완료":isDone(x)?"마감":left?`마감 D-${left}`:"오늘 마감";
+    return `<div class="card ${isDone(x)?"done":""}">
+    <div class="top"><span class="pill">${esc(x.type)}</span><span class="dday">${state}</span></div>
+    <h3>${esc(x.shop||x.title)}</h3>
+    <div class="dates">
+      <div class="a"><small>응모기간</small>${md(x.start)} ~ ${md(x.end)}</div>
+      <div class="w"><small>당첨발표</small>${md(x.win)}</div>
+      <div class="f"><small>팬사인회</small>${md(x.fan)}${x.time?`<small>${esc(x.time)}</small>`:""}</div>
+    </div>
+    <div class="chips">${x.members.map(n=>`<span>${esc(n)}</span>`).join("")}</div>
+    ${x.memo?`<p class="mute">${esc(x.memo)}</p>`:""}
+    <div class="acts"><button data-edit="${x.id}">수정</button><button data-del="${x.id}">삭제</button></div></div>`};
   $("open").innerHTML=open.map(card).join("")||'<p class="mute">응모중인 팬싸가 없어요. 새 응모를 추가해 보세요.</p>';
   $("closed").innerHTML=done.map(card).join("")||'<p class="mute">아직 없어요.</p>';
   $("count").textContent=`응모중 ${open.length} / 마감·완료 ${done.length}`;
