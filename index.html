@@ -95,7 +95,7 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px}
 <label>응모 마감일<input type="date" name="end" required></label>
 <label>당첨자발표일<input type="date" name="win"></label>
 <label>팬사인회 날짜<input type="date" name="fan"></label>
-<label>시간<input type="time" name="time"></label>
+<label>시간<select name="time"><option value="">선택</option><option value="13:00">오후 1시</option><option value="19:00">오후 7시</option></select></label>
 <label>상태<select name="status"><option>응모중</option><option>마감</option><option>참여완료</option></select></label>
 <label>비고<textarea name="memo"></textarea></label>
 <p>참여 멤버 <button type="button" id="all">전체 선택/해제</button></p>
@@ -194,7 +194,16 @@ el.start.onchange=()=>{
   if(!el.start.value)return;
   const d=new Date(el.start.value+"T00:00");d.setDate(d.getDate()+2);
   el.end.value=ymd(d);
+  setWin();
 };
+// 발표일: 마감 다음 날, 주말이면 월요일
+function setWin(){
+  if(!el.end.value)return;
+  const d=new Date(el.end.value+"T00:00");
+  do d.setDate(d.getDate()+1);while(d.getDay()%6===0);
+  el.win.value=ymd(d);
+}
+el.end.onchange=setWin;
 form.onsubmit=()=>{
   const d=Object.fromEntries(new FormData(form));
   d.members=[...$("pick").querySelectorAll(".on")].map(b=>b.dataset.m);
